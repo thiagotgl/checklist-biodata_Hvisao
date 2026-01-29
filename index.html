@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checklist Inteligente de Implantação - Biodata v3.2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+<div class="max-w-7xl mx-auto p-6">
+
+  <h1 class="text-3xl font-bold mb-6 text-center">
+    🚀 Checklist Inteligente de Implantação - Biodata
+  </h1>
+
+  <div id="phases"></div>
+
+  <div class="text-right mb-6">
+    <button id="saveBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+      💾 Salvar Checklist
+    </button>
+  </div>
+
+  <div class="bg-white shadow-md rounded-2xl p-5 mt-8">
+    <h2 class="text-xl font-semibold mb-4">📊 Resumo Geral</h2>
+    <p class="mb-2">Etapas aplicáveis: <span id="applicableTasks">0</span></p>
+    <p class="mb-2">Etapas homologadas: <span id="completedTasks">0</span></p>
+    <p class="font-semibold">Percentual de conclusão: <span id="progressPercent">0%</span></p>
+
+    <div class="w-full bg-gray-200 rounded-full h-4 mt-3">
+      <div id="progressBar" class="bg-green-500 h-4 rounded-full" style="width:0%"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbx38naYzuhWtAbUrFRzbQ_JgkgjCWoqit86gG41fy3UR4C5IjLwccOzIV25x-VQpfXa/exec';
+
+const phases = [
+  { title: "Fase 1 – Início", tasks: ["Instalação da base de dados", "Configuração dos dados do cliente na base de dados", "Liberação e efetivação da 1ª chave de acesso"] },
+  { title: "Fase 2 – Treinamentos Iniciais", tasks: ["Cadastro de usuários", "Configuração de acessos"] },
+  { title: "Fase 3 – Cadastros Essenciais", tasks: ["Convênios, planos e regras de cobranças", "Tabelas de procedimentos e valores", "Tabelas de taxas", "Medicamentos e materiais", "Profissionais (médicos, enfermeiros, etc.)"] },
+  { title: "Fase 4 – Agenda de Atendimentos", tasks: ["Configuração de horários da agenda", "Treinamento de agendamentos"] },
+  { title: "Fase 5 – Modelos de Documentos Padrões", tasks: ["Receitas", "Solicitação de Exames", "Solicitação de Internação/Cirurgia", "Cabeçalho dos documentos", "Rodapé dos documentos", "Recibo Pacientes", "Recibo de Pagamentos", "Cabeçalho dos Laudos", "Rodapé dos Laudos", "Modelos de Laudos"] },
+  { title: "Fase 6 – Painel de Controle de Filas", tasks: ["Configuração do Gerenciador de filas", "Configuração da impressora para emissão de senhas", "Configuração do totem para check-in", "Treinamento para chamada do paciente no painel de senhas"] },
+  { title: "Fase 7 – Atendimento", tasks: ["Treinamento do preenchimento da ficha de atendimento", "Treinamento Recebimento de atendimentos Particular", "Emissão de Nota Fiscal", "Fechamento de Caixa da recepção"] },
+  { title: "Fase 8 – Documentos Pessoais", tasks: ["Configuração e utilização dos modelos de documentos pessoais"] },
+  { title: "Fase 9 – Consultório Médico", tasks: ["Treinamento para os médicos", "Consultório Eletivo", "Consultório Emergência"] },
+  { title: "Fase 10 – Prontuário do Paciente", tasks: ["Prescrição médica", "Evolução médica", "Anotação de Enfermagem", "Evolução de Enfermagem", "Treinamentos demais itens do prontuário"] },
+  { title: "Fase 11 – Financeiro / Contas a Pagar", tasks: ["Cadastro de Plano de Contas Financeiro", "Cadastro de Fornecedores", "Cadastro de Centro de Custos", "Controle Bancário (Conciliação bancária)", "Cadastro de Documentos a Pagar", "Pagamento de Documentos", "Controle de Cartões de Crédito e Débito", "Configuração TEF", "Efetivação PDV", "Fechamento Caixa", "Emissão e Controle de Notas Fiscais"] },
+  { title: "Fase 12 – Repasse dos Profissionais", tasks: ["Configuração de Repasse dos profissionais realizantes", "Processamento e efetivação de repasse dos profissionais realizantes", "Configuração de Repasse dos profissionais solicitantes", "Processamento e efetivação de repasse dos profissionais solicitantes", "Configuração de Repasse de vendas", "Processamento e efetivação de repasse de vendas", "Configuração de Repasse de medicamentos e materiais", "Processamento e efetivação de repasse de medicamentos e materiais"] },
+  { title: "Fase 13 – Integração PACS", tasks: ["Configuração da integração", "Validação da integração"] },
+  { title: "Fase 14 – Laudos no Biodata", tasks: ["Configuração dos modelos de laudos", "Captura de Imagem", "Configuração das placas de captura", "Treinamento para captura de imagens", "Edição de laudos", "Liberação de laudos", "Entrega de laudos"] },
+  { title: "Fase 15 – Agendamento Web", tasks: ["Entrega do link para o cliente", "Orientação sobre formas de divulgar o recurso"] },
+  { title: "Fase 16 – Entrega de Laudos via Web", tasks: ["Entrega do link para o cliente", "Orientação sobre formas de divulgar o serviço"] },
+  { title: "Fase 17 – Faturamento", tasks: ["Faturamento de Consultas", "Faturamento de SADT", "Faturamento de Internação", "Faturamento Honorário Individual", "Faturamento de Odontologia", "Fechamento de Lote", "Geração de arquivo XML", "Geração de Contas a Receber", "Geração de Nota Fiscal"] },
+  { title: "Fase 18 – Recebimento de Convênio", tasks: ["Recebimento de Convênio", "Geração de parcela de Glosa", "Baixa de Guia", "Gestão de Glosas", "Gestão de Recurso de Glosa"] },
+  { title: "Fase 19 – Controle de Estoque", tasks: ["Cadastro de Depósitos", "Cadastro de Grupos e Subgrupos de produtos", "Cadastro de Produtos do Almoxarifado", "Cadastro de Produtos da Nutrição", "Cadastro de Vacinas", "Cadastro de Kits", "Pedido de Compra", "Cotação de Pedidos de Compras", "Ordem de compras", "Entrada de Documentos de Compras", "Digitação de Inventário", "Impressão de Etiquetas", "Solicitação de Material", "Gestão de Consumo dos Setores", "Devolução de itens", "Controle de Transferências de Estoques", "Solicitação de medicamentos e materiais para Farmácia", "Gestão da Farmácia", "Devolução de medicamentos e materiais", "Livro de Medicamentos Controlados", "Homologação do Livro de Controlados pela Vigilância Sanitária"] }
+];
+
+function renderChecklist() {
+  const container = document.getElementById('phases');
+  container.innerHTML = '';
+
+  phases.forEach(phase => {
+    const div = document.createElement('div');
+    div.className = 'bg-white shadow-md rounded-2xl p-5 mb-6';
+    div.innerHTML = `<h2 class="text-xl font-semibold mb-4">📌 ${phase.title}</h2>`;
+
+    const table = document.createElement('table');
+    table.className = 'w-full border text-sm';
+    table.innerHTML = `
+      <thead class="bg-gray-200">
+        <tr>
+          <th class="p-2">Etapa</th>
+          <th class="p-2">Aplicável</th>
+          <th class="p-2">Status</th>
+          <th class="p-2">Data Início</th>
+          <th class="p-2">Data Conclusão</th>
+          <th class="p-2">Observações</th>
+        </tr>
+      </thead>
+    `;
+
+    const tbody = document.createElement('tbody');
+
+    phase.tasks.forEach(task => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="border p-2">${task}</td>
+        <td class="border p-2 text-center">
+          <select class="aplica border rounded p-1">
+            <option value="">Selecione</option>
+            <option value="sim">Sim</option>
+            <option value="nao">Não</option>
+          </select>
+        </td>
+        <td class="border p-2 text-center">
+          <select class="status border rounded p-1" disabled>
+            <option value="">Selecione</option>
+            <option value="nao iniciado">Não iniciado</option>
+            <option value="em andamento">Em andamento</option>
+            <option value="ajustes finais">Ajustes finais</option>
+            <option value="homologado">Homologado</option>
+          </select>
+        </td>
+        <td class="border p-2 text-center">
+          <input type="date" class="inicio border rounded p-1" disabled>
+        </td>
+        <td class="border p-2 text-center">
+          <input type="date" class="fim border rounded p-1" disabled>
+        </td>
+        <td class="border p-2">
+          <input class="obs w-full border rounded p-1" disabled>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    div.appendChild(table);
+    container.appendChild(div);
+  });
+
+  bindLogic();
+}
+
+function bindLogic() {
+  document.querySelectorAll('.aplica').forEach(aplica => {
+    aplica.addEventListener('change', updateProgress);
+  });
+
+  document.querySelectorAll('.status').forEach(status => {
+    status.addEventListener('change', updateProgress);
+  });
+}
+
+function updateProgress() {
+  let aplicaveis = 0;
+  let homologadas = 0;
+
+  document.querySelectorAll('tbody tr').forEach(tr => {
+    const aplica = tr.querySelector('.aplica').value;
+    const status = tr.querySelector('.status');
+
+    if (aplica === 'sim') {
+      aplicaveis++;
+      status.disabled = false;
+      if (status.value === 'homologado') homologadas++;
+    } else {
+      status.value = '';
+      status.disabled = true;
+    }
+  });
+
+  const percent = aplicaveis > 0
+    ? Math.round((homologadas / aplicaveis) * 100)
+    : 0;
+
+  document.getElementById('applicableTasks').textContent = aplicaveis;
+  document.getElementById('completedTasks').textContent = homologadas;
+  document.getElementById('progressPercent').textContent = percent + '%';
+  document.getElementById('progressBar').style.width = percent + '%';
+}
+
+function collectData() {
+  const rows = [];
+  document.querySelectorAll('tbody tr').forEach(tr => {
+    rows.push([
+      tr.cells[0].innerText,
+      tr.querySelector('.aplica').value,
+      tr.querySelector('.status').value,
+      tr.querySelector('.inicio').value,
+      tr.querySelector('.fim').value,
+      tr.querySelector('.obs').value
+    ]);
+  });
+  return rows;
+}
+
+function applyData(data) {
+  const rows = document.querySelectorAll('tbody tr');
+  data.slice(1).forEach((row, i) => {
+    if (!rows[i]) return;
+    rows[i].querySelector('.aplica').value = row[1];
+    rows[i].querySelector('.aplica').dispatchEvent(new Event('change'));
+    rows[i].querySelector('.status').value = row[2];
+    rows[i].querySelector('.status').dispatchEvent(new Event('change'));
+    rows[i].querySelector('.inicio').value = row[3];
+    rows[i].querySelector('.fim').value = row[4];
+    rows[i].querySelector('.obs').value = row[5];
+  });
+}
+
+async function saveToSheet() {
+  const data = [
+    ['Etapa','Aplicável','Status','Início','Conclusão','Observações'],
+    ...collectData()
+  ];
+
+  await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+
+  alert('Checklist salvo com sucesso!');
+}
+
+async function loadFromSheet() {
+  const res = await fetch(API_URL);
+  const data = await res.json();
+  if (data.length > 1) applyData(data);
+}
+
+renderChecklist();
+loadFromSheet();
+document.getElementById('saveBtn').addEventListener('click', saveToSheet);
+</script>
+
+</body>
+</html>
