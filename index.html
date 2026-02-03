@@ -129,13 +129,64 @@ function renderChecklist() {
 
 function bindLogic() {
   document.querySelectorAll('.aplica').forEach(aplica => {
-    aplica.addEventListener('change', updateProgress);
+    aplica.addEventListener('change', () => {
+      const tr = aplica.closest('tr');
+      handleRowState(tr);
+      updateProgress();
+    });
   });
 
   document.querySelectorAll('.status').forEach(status => {
-    status.addEventListener('change', updateProgress);
+    status.addEventListener('change', () => {
+      const tr = status.closest('tr');
+      handleRowState(tr);
+      updateProgress();
+    });
   });
 }
+
+  
+  function handleRowState(tr) {
+  const aplica = tr.querySelector('.aplica').value;
+  const status = tr.querySelector('.status');
+  const inicio = tr.querySelector('.inicio');
+  const fim = tr.querySelector('.fim');
+  const obs = tr.querySelector('.obs');
+
+  if (aplica !== 'sim') {
+    status.disabled = true;
+    inicio.disabled = true;
+    fim.disabled = true;
+    obs.disabled = true;
+    return;
+  }
+
+  status.disabled = false;
+  obs.disabled = false;
+
+  // desabilita por padrão
+  inicio.disabled = true;
+  fim.disabled = true;
+
+  const hoje = new Date().toISOString().split('T')[0];
+
+  if (status.value === 'em andamento') {
+    inicio.disabled = false;
+    if (!inicio.value) inicio.value = hoje;
+  }
+
+  if (status.value === 'ajustes finais') {
+    inicio.disabled = false;
+  }
+
+  if (status.value === 'homologado') {
+    inicio.disabled = false;
+    fim.disabled = false;
+    if (!inicio.value) inicio.value = hoje;
+    if (!fim.value) fim.value = hoje;
+  }
+}
+
 
 function updateProgress() {
   let aplicaveis = 0;
