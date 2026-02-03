@@ -8,6 +8,32 @@
 </head>
 
 <body class="bg-gray-100 text-gray-800">
+
+<!-- LOGIN -->
+<div id="loginScreen" class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center z-50">
+  <div class="bg-white p-6 rounded-xl w-80 text-center">
+    <h2 class="text-xl font-bold mb-4">🔐 Acesso ao Checklist</h2>
+
+    <input
+      id="passwordInput"
+      type="password"
+      placeholder="Digite a senha"
+      class="border w-full p-2 rounded mb-4"
+    />
+
+    <button
+      onclick="login()"
+      class="bg-blue-600 text-white px-4 py-2 rounded w-full"
+    >
+      Entrar
+    </button>
+
+    <p id="loginError" class="text-red-600 mt-3 hidden">
+      Senha inválida
+    </p>
+  </div>
+</div>
+
 <div class="max-w-7xl mx-auto p-6">
 
   <h1 class="text-3xl font-bold mb-6 text-center">
@@ -38,6 +64,33 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbx38naYzuhWtAbUrFRzbQ_JgkgjCWoqit86gG41fy3UR4C5IjLwccOzIV25x-VQpfXa/exec';
 
+/* LOGIN */
+let userRole = null;
+
+function login() {
+  const password = document.getElementById('passwordInput').value;
+
+  if (password === 'admin123') {
+    userRole = 'admin';
+  } else if (password === 'cliente123') {
+    userRole = 'viewer';
+  } else {
+    document.getElementById('loginError').classList.remove('hidden');
+    return;
+  }
+
+  document.getElementById('loginScreen').style.display = 'none';
+  applyPermissions();
+}
+
+function applyPermissions() {
+  if (userRole === 'viewer') {
+    document.querySelectorAll('select, input, button').forEach(el => {
+      el.disabled = true;
+    });
+  }
+}
+
 const phases = [
   { title: "Fase 1 – Início", tasks: ["Instalação da base de dados", "Configuração dos dados do cliente na base de dados", "Liberação e efetivação da 1ª chave de acesso"] },
   { title: "Fase 2 – Treinamentos Iniciais", tasks: ["Cadastro de usuários", "Configuração de acessos"] },
@@ -59,6 +112,8 @@ const phases = [
   { title: "Fase 18 – Recebimento de Convênio", tasks: ["Recebimento de Convênio", "Geração de parcela de Glosa", "Baixa de Guia", "Gestão de Glosas", "Gestão de Recurso de Glosa"] },
   { title: "Fase 19 – Controle de Estoque", tasks: ["Cadastro de Depósitos", "Cadastro de Grupos e Subgrupos de produtos", "Cadastro de Produtos do Almoxarifado", "Cadastro de Produtos da Nutrição", "Cadastro de Vacinas", "Cadastro de Kits", "Pedido de Compra", "Cotação de Pedidos de Compras", "Ordem de compras", "Entrada de Documentos de Compras", "Digitação de Inventário", "Impressão de Etiquetas", "Solicitação de Material", "Gestão de Consumo dos Setores", "Devolução de itens", "Controle de Transferências de Estoques", "Solicitação de medicamentos e materiais para Farmácia", "Gestão da Farmácia", "Devolução de medicamentos e materiais", "Livro de Medicamentos Controlados", "Homologação do Livro de Controlados pela Vigilância Sanitária"] }
 ];
+
+/* === TODA A SUA LÓGICA ORIGINAL CONTINUA IGUAL DAQUI PRA BAIXO === */
 
 function renderChecklist() {
   const container = document.getElementById('phases');
