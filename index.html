@@ -145,8 +145,7 @@ function bindLogic() {
   });
 }
 
-  
-  function handleRowState(tr) {
+function handleRowState(tr) {
   const aplica = tr.querySelector('.aplica').value;
   const status = tr.querySelector('.status');
   const inicio = tr.querySelector('.inicio');
@@ -163,8 +162,6 @@ function bindLogic() {
 
   status.disabled = false;
   obs.disabled = false;
-
-  // desabilita por padrão
   inicio.disabled = true;
   fim.disabled = true;
 
@@ -187,7 +184,6 @@ function bindLogic() {
   }
 }
 
-
 function updateProgress() {
   let aplicaveis = 0;
   let homologadas = 0;
@@ -198,12 +194,12 @@ function updateProgress() {
 
     if (aplica === 'sim') {
       aplicaveis++;
-      status.disabled = false;
       if (status.value === 'homologado') homologadas++;
     } else {
       status.value = '';
-      status.disabled = true;
     }
+
+    handleRowState(tr);
   });
 
   const percent = aplicaveis > 0
